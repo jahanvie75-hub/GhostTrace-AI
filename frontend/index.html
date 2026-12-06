@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GhostTrace AI – The Invisible Attack Connection Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+<style>
+:root{--bg:#000000;--p:#0a0a0d;--p2:#131319;--bd:#24242d;--tx:#e8eaf0;--mut:#8a8f9c;--cy:#bfe6ff;--gr:#8fd1b0;--pu:#b9a7ff;--red:#f0605d;--or:#f59e42;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#ffffff12,transparent 55%) fixed,var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+aside{width:232px;background:#030304;border-right:1px solid var(--bd);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;transition:width .2s;flex-shrink:0;overflow:hidden}
+aside.c{width:64px}aside.c .lbl{display:none}
+.logo svg{filter:drop-shadow(0 0 6px #bfe6ff88)}.logo{display:flex;gap:10px;align-items:center;padding:18px 16px;font-weight:700;white-space:nowrap}
+.logo small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+nav{flex:1;padding:6px 10px}
+nav button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;margin:2px 0;border:0;background:none;border-radius:10px;color:var(--mut);cursor:pointer;white-space:nowrap;text-align:left}
+nav button:hover{background:var(--p);color:var(--tx)}
+nav button.on{background:var(--p2);color:var(--cy);box-shadow:inset 0 0 0 1px #bfe6ff33}
+.side-b{padding:14px 16px;border-top:1px solid var(--bd);font-size:12px;color:var(--mut);white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gr);margin-right:6px;box-shadow:0 0 8px var(--gr)}
+.col{flex:1;min-width:0}
+header{display:flex;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--bd);background:#000000d9;position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);flex-wrap:wrap}
+.sb{flex:1;min-width:160px;max-width:420px;position:relative}
+.sb input{width:100%;padding:8px 12px 8px 34px;background:var(--p);border:1px solid var(--bd);border-radius:10px;outline:none}
+.sb input:focus,select:focus,textarea:focus,.f input:focus{border-color:var(--cy)}
+.sb svg{position:absolute;left:10px;top:9px}
+select,.f input,textarea{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;outline:none}
+.ib{background:var(--p);border:1px solid var(--bd);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;position:relative}
+.ib:hover{border-color:var(--cy)}
+.badge{position:absolute;top:-4px;right:-4px;background:var(--or);color:#000;border-radius:9px;font-size:10px;padding:0 5px;font-weight:700}
+main{padding:24px;max-width:1500px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 20px}
+.panel{background:var(--p);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 8px 28px #0006}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.btn{background:var(--cy);color:#000;border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.btn:hover{filter:brightness(1.1)}.btn.g{background:var(--p2);color:var(--tx);border:1px solid var(--bd)}.btn.g:hover{border-color:var(--cy)}
+.stat{cursor:pointer;transition:.15s}.stat:hover{border-color:var(--cy);box-shadow:0 0 0 1px #bfe6ff44,0 8px 28px #0006}
+.stat .v{font-size:30px;font-weight:700;letter-spacing:-.02em}.stat .t{font-size:12px}
+.up{color:var(--gr)}.dn{color:var(--or)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mut);font-weight:500;font-size:12px;cursor:default}th.s{cursor:pointer}th.s:hover{color:var(--cy)}
+tr.r:hover td{background:#131319aa;cursor:pointer}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid}
+.Critical{color:var(--red);border-color:#f0605d66;background:#f0605d14}.High{color:var(--or);border-color:#f59e4266;background:#f59e4214}
+.Medium{color:var(--pu);border-color:#b9a7ff66;background:#b9a7ff14}.Low{color:var(--gr);border-color:#8fd1b066;background:#8fd1b014}
+.obs{color:var(--cy);border-color:#bfe6ff55;background:#bfe6ff10}.inf{color:var(--pu);border-color:#b9a7ff66;background:#b9a7ff10}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+#cy{height:560px;border-radius:12px;background:#050507;border:1px solid var(--bd)}
+.split{display:grid;grid-template-columns:1fr 320px;gap:16px}
+@media(max-width:1000px){.split{grid-template-columns:1fr}}
+.tl{position:relative;padding-left:26px}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--cy),var(--pu))}
+.ev{position:relative;margin-bottom:12px}.ev:before{content:"";position:absolute;left:-24px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--cy)}
+.ev.Critical:before{border-color:var(--red)}.ev.High:before{border-color:var(--or)}
+.ev .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer}
+.link{margin:0 0 12px;font-size:12px;color:var(--pu)}
+.mono{font:12px ui-monospace,Menlo,monospace;background:#050507;border:1px solid var(--bd);border-radius:8px;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.mut{color:var(--mut)}.sm{font-size:12px}
+.bar{height:8px;background:#050507;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--pu));transition:width .3s}
+.f{display:grid;gap:6px;margin-bottom:12px}.f label{color:var(--mut);font-size:12px}
+.drop{border:1px dashed #bfe6ff66;border-radius:12px;padding:22px;text-align:center;cursor:pointer;background:#bfe6ff08}
+.drop:hover{background:#bfe6ff14}
+.chip{display:inline-block;background:var(--p2);border:1px solid var(--bd);border-radius:8px;padding:3px 9px;margin:2px 4px 2px 0;font-size:12px}
+.chain{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gauge{width:150px;height:150px}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:20px}
+.modal .panel{max-width:760px;width:100%;max-height:85vh;overflow:auto}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:20px;background:var(--p2);border:1px solid var(--cy);padding:10px 16px;border-radius:10px;z-index:60;display:none}
+.sw{width:40px;height:22px;border-radius:99px;background:var(--bd);position:relative;cursor:pointer;border:0}.sw:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--cy)}.sw.on:after{left:21px}
+.menu{position:absolute;right:0;top:44px;background:var(--p);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:230px;z-index:40;box-shadow:0 12px 30px #000a}
+.menu div{padding:7px 10px;border-radius:8px}.menu div.h:hover{background:var(--p2);cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(max-width:800px){aside{position:fixed;z-index:30;height:100%}aside.c{width:0;border:0}main{padding:16px;margin-left:0}.col{margin-left:0}}
+@media print{aside,header,.noprint{display:none!important}body{background:#fff;color:#000}.panel{box-shadow:none;border-color:#ccc;background:#fff}}
+
+.app{position:relative;z-index:1}
+body:before,body:after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0}
+body:before{background:radial-gradient(40% 30% at 20% 70%,#bfe6ff10,transparent 70%),radial-gradient(35% 25% at 80% 30%,#b9a7ff0e,transparent 70%);animation:fog 48s ease-in-out infinite alternate}
+body:after{inset:0;background:radial-gradient(ellipse at center,transparent 45%,#000 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='300' viewBox='0 0 32 32'%3E%3Cpath d='M6 28V14a10 10 0 0 1 20 0v14l-4-3-3 3-3-3-3 3-3-3z' fill='none' stroke='%23bfe6ff' stroke-opacity='.07' stroke-width='.6'/%3E%3Ccircle cx='12.5' cy='14' r='1.4' fill='%23bfe6ff' fill-opacity='.08'/%3E%3Ccircle cx='19.5' cy='14' r='1.4' fill='%23bfe6ff' fill-opacity='.08'/%3E%3C/svg%3E") no-repeat right 4% bottom 3%}
+@keyframes fog{from{transform:translate3d(-4%,2%,0) scale(1)}to{transform:translate3d(5%,-3%,0) scale(1.15)}}
+@keyframes flick{0%,90%,100%{opacity:1}92%{opacity:.5}94%{opacity:1}97%{opacity:.7}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.logo svg{animation:bob 5s ease-in-out infinite,flick 9s linear infinite}
+h1{text-shadow:0 0 22px #bfe6ff55}
+.panel{box-shadow:0 0 0 1px #bfe6ff0a,0 10px 32px #000}
+.stat:hover,.drop:hover{box-shadow:0 0 22px #bfe6ff22,0 0 0 1px #bfe6ff55}
+.pill.Critical{box-shadow:0 0 10px #f0605d44}
+.bar i{box-shadow:0 0 10px #bfe6ff88}
+.ev:before{box-shadow:0 0 8px currentColor}
+::selection{background:#bfe6ff33}
+@media(prefers-reduced-motion:reduce){body:before,.logo svg{animation:none}}
+</style></head><body>
+<div class="app"><aside id="side"></aside><div class="col"><header id="top"></header><main id="main"></main></div></div>
+<div id="toast"></div><div id="modal"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IC={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',graph:'M6 7a2 2 0 1 0 0 .01 M18 6a2 2 0 1 0 0 .01 M12 19a2 2 0 1 0 0 .01 M8 7l8-1 M7 9l4 8 M17 8l-4 9',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M12 7v5l3 2',file:'M6 3h8l5 5v13H6z M14 3v5h5',spark:'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',report:'M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5',gear:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2',search:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14 M21 21l-5-5',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',alert:'M12 3l10 18H2z M12 10v5 M12 18v.5',link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1 M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',act:'M3 12h4l3-8 4 16 3-8h4',plus:'M12 5v14 M5 12h14',menu:'M4 6h16 M4 12h16 M4 18h16',up:'M5 15l7-7 7 7',upl:'M12 16V4 M7 9l5-5 5 5 M4 20h16',x:'M6 6l12 12 M18 6L6 18',db:'M4 6c0-2 16-2 16 0s-16 2-16 0v12c0 2 16 2 16 0V6'};
+const ic=(n,s=18,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
+
+/* ---------- Sample data (all simulated) ---------- */
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function mk(seed,attack){
+ const r=rng(seed),E=[],day=Date.UTC(2026,10,18);
+ const T=(h,m)=>new Date(day+(h*60+m)*60000).toISOString();
+ const P=(h,m,src,type,user,ip,host,desc,bytes=0)=>E.push({ts:T(h,m),src,type,user,ip,host,desc,bytes,simulated:true});
+ const U=[['mross','WS-101'],['akhan','WS-102'],['tlopez','WS-103'],['dchen','WS-104'],['jlee','WS-114']];
+ for(let i=0;i<26;i++){const [u,w]=U[i%5],h=8+Math.floor(r()*10),m=Math.floor(r()*60),k=i%4;
+  if(k==0)P(h,m,'Authentication','auth_success',u,'10.20.4.'+(100+i%5),'AUTH-GW',u+' signed in from office network');
+  else if(k==1)P(h,m,'Firewall','fw_allow','','10.20.4.'+(100+i%5),'FW-EDGE','HTTPS session allowed to saas.example.com',Math.floor(r()*4e6));
+  else if(k==2)P(h,m,'Linux Server','file_access',u,'10.20.4.'+(100+i%5),'SRV-APP01',u+' read 12 files in /srv/app/shared');
+  else P(h,m,'Windows Workstation','process',u,'10.20.4.'+(100+i%5),w,u+' launched outlook.exe');}
+ P(11,3,'Authentication','auth_failure','akhan','10.20.4.102','AUTH-GW','Single failed password attempt (typo)');
+ if(!attack){for(let i=0;i<5;i++)P(13,10+i*2,'Authentication','auth_failure','akhan','192.0.2.9','AUTH-GW','Failed password attempt from external address');
+  P(13,30,'Firewall','fw_deny','','192.0.2.9','FW-EDGE','Inbound connection blocked by policy');return fin(E)}
+ for(let i=0;i<6;i++)P(2,14+i*3,'Authentication','auth_failure','jlee','203.0.113.45','AUTH-GW','Failed password attempt for jlee from external address');
+ P(2,33,'Authentication','auth_success','jlee','203.0.113.45','AUTH-GW','jlee signed in from a never-before-seen external address');
+ P(2,35,'Firewall','fw_allow','','203.0.113.45','FW-EDGE','VPN session established for jlee from 203.0.113.45');
+ P(2,41,'Windows Workstation','process','jlee','10.20.4.114','WS-114','powershell.exe launched with encoded command (-enc) by jlee');
+ P(2,52,'Linux Server','priv_change','jlee','10.20.4.114','SRV-DB01','jlee added to group sudo on SRV-DB01 (usermod)');
+ P(3,5,'Cloud Activity','cloud_iam','jlee','203.0.113.45','cloud:aws-iam','AttachUserPolicy AdministratorAccess to jlee');
+ P(3,12,'Linux Server','file_access','jlee','10.20.4.114','SRV-FILE02','jlee read 1,842 files in /finance/archive');
+ P(3,20,'Cloud Activity','cloud_list','jlee','203.0.113.45','cloud:s3-backups','ListBuckets and ListObjects on nexatech-backups');
+ P(3,48,'Firewall','data_transfer','','198.51.100.77','SRV-FILE02','Outbound transfer from SRV-FILE02 to 198.51.100.77',2.4e9);
+ P(3,55,'Cloud Activity','data_transfer','jlee','203.0.113.45','cloud:s3-backups','GetObject of nexatech-backups archive',3.1e9);
+ P(2,20,'Firewall','fw_deny','','192.0.2.9','FW-EDGE','Inbound connection blocked by policy');
+ return fin(E)}
+function fin(E){E.sort((a,b)=>a.ts<b.ts?-1:1);E.forEach((e,i)=>{e.id='EVT-'+String(i+1).padStart(3,'0');e.raw=JSON.stringify({timestamp:e.ts,source:e.src,event_type:e.type,user:e.user,ip:e.ip,host:e.host,message:e.desc,bytes:e.bytes})});return E}
+
+/* ---------- Parsing & normalization ---------- */
+const CLS=[[/(fail|invalid|denied).*(login|logon|auth|password)|4625/i,'auth_failure'],[/(iam|policy|role)/i,'cloud_iam'],[/sudo|usermod|group|privilege|4728|4732/i,'priv_change'],[/(login|logon|auth|sign).*success|signed in|4624|accepted/i,'auth_success'],[/powershell|cmd\.exe|-enc|process/i,'process'],[/upload|download|transfer|outbound|exfil|getobject/i,'data_transfer'],[/read|open|access|smb|share/i,'file_access'],[/deny|block|drop/i,'fw_deny']];
+const KNOWN='auth_failure auth_success priv_change cloud_iam cloud_list process data_transfer file_access fw_deny fw_allow'.split(' ');
+function csvLine(l){const o=[];let c='',q=false;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function parseText(name,t){let rows=[];t=t.trim();
+ if(/\.json$/i.test(name)||/^[\[{]/.test(t)){let j=JSON.parse(t);rows=Array.isArray(j)?j:(j.events||j.records||[j])}
+ else if(/\.csv$/i.test(name)){const L=t.split(/\r?\n/),h=csvLine(L[0]).map(x=>x.trim());rows=L.slice(1).filter(Boolean).map(l=>{const v=csvLine(l),o={};h.forEach((k,i)=>o[k]=v[i]);return o})}
+ else rows=t.split(/\r?\n/).filter(Boolean).map(l=>{const o={},m=l.match(/^(\S+)\s+(.*)$/);if(!m)return{};o.timestamp=m[1];let rest=m[2];rest.replace(/(\w+)=("[^"]*"|\S+)/g,(_,k,v)=>{o[k]=v.replace(/"/g,'');return''});o.message=rest.replace(/(\w+)=("[^"]*"|\S+)/g,'').trim()||o.msg||'';return o});
+ return rows}
+function norm(o,i,file){const g=(...k)=>{for(const x of k)if(o[x]!=null&&o[x]!=='')return o[x]};
+ const ts=new Date(g('timestamp','time','@timestamp','ts','date')||NaN);if(isNaN(ts))return null;
+ const desc=String(g('message','description','msg','event')||''),ty0=String(g('event_type','type','action')||'');
+ let type=KNOWN.includes(ty0)?ty0:null;if(!type){const s=ty0+' '+desc;type='other';for(const [re,t] of CLS)if(re.test(s)){type=t;break}}
+ return{ts:ts.toISOString(),src:g('source','system','src','log_source')||file,type,user:g('user','username','account','user_id')||'',ip:g('ip','src_ip','source_ip','client_ip')||'',host:g('host','device','device_id','hostname')||'',desc,bytes:Number(g('bytes','bytes_out')||0)||0,raw:JSON.stringify(o)}}
+
+/* ---------- Analysis engine (deterministic fallback; mirrors Isolation Forest + rule correlation in the Python backend) ---------- */
+const STAGES={auth_failure:'Initial Access',auth_success:'Initial Access',process:'Unusual Account Activity',priv_change:'Unexpected Privilege Change',cloud_iam:'Unexpected Privilege Change',file_access:'Suspicious Internal Access',cloud_list:'Suspicious Internal Access',data_transfer:'Unusual Data Transfer'};
+const ORDER=['Initial Access','Unusual Account Activity','Unexpected Privilege Change','Suspicious Internal Access','Unusual Data Transfer'];
+const priv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+const sevOf=s=>s>=80?'Critical':s>=60?'High':s>=40?'Medium':'Low';
+function analyze(src,thr=40){
+ const ev=src.map(e=>({...e,score:0,reasons:[]})).sort((a,b)=>a.ts<b.ts?-1:1);
+ ev.forEach((e,i)=>e.id=e.id||'EVT-'+String(i+1).padStart(3,'0'));
+ const add=(e,n,why)=>{e.score+=n;e.reasons.push(why)};
+ const byUser={};ev.filter(e=>e.type=='auth_success'&&e.user).forEach(e=>(byUser[e.user]??=[]).push(e.ip));
+ const bytes=ev.filter(e=>e.bytes>0).map(e=>e.bytes),mu=bytes.reduce((a,b)=>a+b,0)/(bytes.length||1),sd=Math.sqrt(bytes.reduce((a,b)=>a+(b-mu)**2,0)/(bytes.length||1))||1;
+ ev.forEach((e,i)=>{const h=new Date(e.ts).getUTCHours();
+  if(e.type=='auth_failure'){const n=ev.filter(x=>x.type=='auth_failure'&&x.user==e.user&&x.ip==e.ip&&Math.abs(new Date(x.ts)-new Date(e.ts))<36e5).length;if(n>=3)add(e,35,`Burst of ${n} failed logins for ${e.user||'account'} from ${e.ip} within 1 hour`);else add(e,5,'Isolated failed login')}
+  if(e.type=='auth_success'&&e.user&&!priv(e.ip)){const l=byUser[e.user]||[];if(l.filter(x=>x==e.ip).length==1&&l.length>=1)add(e,40,`First observed external source (${e.ip}) for ${e.user}`);
+   const prev=ev.slice(0,i).filter(x=>x.type=='auth_failure'&&x.user==e.user&&x.ip==e.ip).length;if(prev>=3)add(e,25,`Success follows ${prev} failures from same address`)}
+  if(e.type=='priv_change')add(e,45,'Privilege or group membership change');
+  if(e.type=='cloud_iam')add(e,45,'Cloud IAM permission change (administrator-level)');
+  if(e.type=='process'&&/-enc|encoded|powershell/i.test(e.desc)&&/-enc|encoded/i.test(e.desc))add(e,40,'PowerShell launched with encoded command');
+  if(e.type=='file_access'&&/\d{3,}\s+files/i.test(e.desc))add(e,30,'Bulk file read well above normal volume');
+  if(e.type=='cloud_list'&&/bucket|object/i.test(e.desc))add(e,25,'Cloud storage enumeration');
+  if(e.bytes>0){const z=(e.bytes-mu)/sd;if(e.bytes>5e8||z>2.5)add(e,50,`Unusual transfer size ${(e.bytes/1e9).toFixed(1)} GB (z-score ${z.toFixed(1)}, anomaly flag)`);if(!priv(e.ip)&&e.ip)add(e,10,'Destination is an external address')}
+  if(e.score>0&&(h>=22||h<5))add(e,15,`Off-hours activity (${String(h).padStart(2,'0')}:00 UTC)`);
+  if(e.type=='fw_deny')add(e,8,'Blocked inbound connection');
+  e.score=Math.min(100,e.score);e.sev=sevOf(e.score);e.sus=e.score>=thr;e.stage=STAGES[e.type]||'Unusual Account Activity'});
+ const S=ev.filter(e=>e.sus),links=[];
+ S.forEach((b,j)=>{const c=[];for(let i=0;i<j;i++){const a=S[i],dt=(new Date(b.ts)-new Date(a.ts))/36e5;if(dt>8)continue;
+   const sh=['user','ip','host'].filter(k=>a[k]&&a[k]==b[k]&&!/^(AUTH-GW|FW-EDGE)$/.test(a[k]));if(!sh.length)continue;
+   let cf=40+15*sh.length+(dt<1?15:dt<4?8:0)+(ORDER.indexOf(b.stage)>=ORDER.indexOf(a.stage)?10:0);c.push({a:a.id,b:b.id,shared:sh.map(k=>k+' '+a[k]),conf:Math.min(95,cf),dt})}
+  c.sort((x,y)=>y.conf-x.conf).slice(0,2).forEach(x=>links.push(x))});
+ const par={};const f=x=>par[x]==null||par[x]==x?(par[x]=x):(par[x]=f(par[x]));links.forEach(l=>par[f(l.a)]=f(l.b));
+ const comp={};S.forEach(e=>(comp[f(e.id)]??=[]).push(e));const chain=Object.values(comp).sort((a,b)=>b.length-a.length)[0]||[];
+ const ids=new Set(chain.map(e=>e.id)),cl=links.filter(l=>ids.has(l.a)&&ids.has(l.b));
+ chain.forEach(e=>{const x=cl.filter(l=>l.a==e.id||l.b==e.id);e.conf=x.length?Math.round(x.reduce((a,l)=>a+l.conf,0)/x.length):50});
+ /* entities */
+ const ent={};const eid=(t,n)=>t+':'+n;
+ const E=(e)=>{const a=[];if(e.user)a.push([eid('user',e.user),e.user,'User']);if(e.host){const t=/^cloud:/.test(e.host)?'Cloud service':/^(WS|LT|PC)/i.test(e.host)?'Workstation':'Server';a.push([eid('host',e.host),e.host,t])}if(e.ip)a.push([eid('ip',e.ip),e.ip,'IP address']);return a};
+ const edges={};S.forEach(e=>{const a=E(e);a.forEach(([id,n,t])=>{const o=ent[id]??={id,name:n,type:t,evs:[],risk:0};o.evs.push(e.id);o.risk=Math.max(o.risk,e.score)});
+  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const k=[a[i][0],a[j][0]].sort().join('|');(edges[k]??={s:a[i][0],t:a[j][0],evs:[]}).evs.push(e.id)}});
+ const inChain=e=>ids.has(e.id);
+ /* risk */
+ const mx=Math.max(0,...S.map(e=>e.score)),av=S.length?S.reduce((a,e)=>a+e.score,0)/S.length:0,stg=new Set(chain.map(e=>e.stage)).size;
+ const risk=Math.min(100,Math.round(.4*mx+.2*av+4*chain.length+6*stg));
+ const evid=S.map((e,i)=>({id:'EV-'+String(i+1).padStart(3,'0'),eid:e.id,src:e.src,ts:e.ts,type:e.type=='data_transfer'?'Network flow record':/^(auth|priv)/.test(e.type)?'Authentication / audit log':'System log record',desc:e.reasons.join('; '),rel:e.score,conf:e.conf||50,raw:e.raw}));
+ return{ev,S,links:cl,allLinks:links,chain,ent,edges,risk,riskLvl:risk>=85?'Critical':risk>=65?'High':risk>=35?'Medium':'Low',evid,sources:[...new Set(ev.map(e=>e.src))],stages:ORDER.filter(s=>chain.some(e=>e.stage==s))}}
+
+/* ---------- State ---------- */
+const st={view:'overview',cur:0,col:innerWidth<800,mask:false,thr:40,fb:true,sev:'all',stat:'all',invs:[],menu:null,esev:'all',tsev:'all',tq:'',eq:'',erel:'all',esort:['rel',-1],gsev:'all',gtype:'all',sel:null,focus:null,open:{},eview:null};
+function addInv(name,desc,srcLabel,events,sample){const a=analyze(events,st.thr);st.invs.unshift({id:'INV-'+(2040+st.invs.length+1),name,desc,srcLabel,raw:events,a,sample,created:new Date()});st.cur=0;return st.invs[0]}
+addInv('NexaTech – Baseline Operations Review','Routine day with one external password-guessing attempt that never succeeded.','Sample dataset (simulated)',mk(11,false),true);
+addInv('NexaTech – Account Takeover & Data Exfiltration','Suspicious sign-in, privilege changes, internal access and large outbound transfer.','Sample dataset (simulated)',mk(7,true),true);
+const A=()=>st.invs[st.cur].a,INV=()=>st.invs[st.cur];
+const ip=x=>st.mask&&/^\d+\.\d+\.\d+\.\d+$/.test(x)?x.replace(/\.\d+$/,'.x'):x;
+const maskT=t=>st.mask?String(t).replace(/(\d+\.\d+\.\d+)\.\d+/g,'$1.x'):t;
+const pill=s=>`<span class="pill ${s}">${s}</span>`;
+const fdt=t=>new Date(t).toISOString().replace('T',' ').slice(0,19)+' UTC';
+const reanalyze=()=>st.invs.forEach(i=>i.a=analyze(i.raw,st.thr));
+
+/* ---------- Shell ---------- */
+const NAV=[['overview','Overview','home'],['investigations','Investigations','folder'],['graph','Attack Graph','graph'],['timeline','Event Timeline','clock'],['evidence','Evidence Explorer','file'],['ai','AI Intelligence','spark'],['reports','Reports','report'],['settings','Settings','gear']];
+function shell(){
+ $('#side').className=st.col?'c':'';
+ $('#side').innerHTML=`<div class="logo"><svg width="30" height="30" viewBox="0 0 32 32"><path d="M6 28V14a10 10 0 0 1 20 0v14l-4-3-3 3-3-3-3 3-3-3z" fill="none" stroke="#bfe6ff" stroke-width="2" stroke-linejoin="round"/><circle cx="12.5" cy="14" r="1.8" fill="#b9a7ff"/><circle cx="19.5" cy="14" r="1.8" fill="#b9a7ff"/></svg><span class="lbl">GhostTrace AI<small>See the connections others miss.</small></span></div>
+ <nav>${NAV.map(([k,l,i])=>`<button class="${st.view==k?'on':''}" data-v="${k}" title="${l}">${ic(i)}<span class="lbl">${l}</span></button>`).join('')}</nav>
+ <div class="side-b"><div><span class="dot"></span><span class="lbl">System: Operational</span></div><div class="lbl" style="margin-top:6px">Analyst · A. Sharma<br>Version 1.0.0</div></div>`;
+ const a=A();
+ $('#top').innerHTML=`<button class="ib" id="tg" title="Collapse sidebar">${ic('menu')}</button>
+ <div class="sb">${ic('search',16,'#8a8f9c')}<input id="gs" placeholder="Search events, entities, IPs…" value="${esc(st.gq||'')}"></div>
+ <select id="isel" title="Current investigation">${st.invs.map((v,i)=>`<option value="${i}" ${i==st.cur?'selected':''}>${esc(v.id)} · ${esc(v.name.slice(0,34))}</option>`).join('')}</select>
+ <span class="sm mut" style="margin-left:auto"><span class="dot"></span>Operational</span>
+ <button class="ib" id="bell" title="Notifications">${ic('bell')}${a.S.length?`<span class="badge">${Math.min(a.S.length,9)}</span>`:''}</button>
+ <div style="position:relative"><button class="ib" id="usr" title="Profile">AS</button>${st.menu=='u'?`<div class="menu"><div><b>Anika Sharma</b><br><span class="mut sm">Senior SOC Analyst</span></div><div class="h" data-v="settings">Settings</div><div class="h" id="demo">Reload demo data</div></div>`:''}${st.menu=='n'?`<div class="menu" style="right:48px">${a.chain.slice(-3).reverse().map(e=>`<div class="h" data-v="timeline">${pill(e.sev)} <span class="sm">${esc(e.stage)}</span></div>`).join('')||'<div class="mut">No suspicious events</div>'}</div>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');
+ if(b){st.view=b.dataset.v;st.menu=null;if(innerWidth<800)st.col=true;go();return}
+ if(e.target.closest('#tg')){st.col=!st.col;shell();return}
+ if(e.target.closest('#usr')){st.menu=st.menu=='u'?null:'u';shell();return}
+ if(e.target.closest('#bell')){st.menu=st.menu=='n'?null:'n';shell();return}
+ if(e.target.closest('#demo')){st.menu=null;toast('Demo data is built in and always available (simulated).');shell();return}
+ if(st.menu&&!e.target.closest('.menu')){st.menu=null;shell()}});
+document.addEventListener('change',e=>{if(e.target.id=='isel'){st.cur=+e.target.value;st.sel=null;go()}});
+document.addEventListener('keydown',e=>{if(e.target.id=='gs'&&e.key=='Enter'){st.gq=e.target.value;st.tq=st.gq;st.eq=st.gq;st.view='timeline';go()}});
+function go(){shell();VIEWS[st.view]();scrollTo(0,0)}
+
+/* ---------- Views ---------- */
+const VIEWS={
+overview(){const a=A(),n=a.ev.length,hrs=Array.from({length:24},(_, h)=>({n:0,s:0,c:0}));
+ a.ev.forEach(e=>{const h=new Date(e.ts).getUTCHours();if(e.score>=80)hrs[h].c++;else if(e.sus)hrs[h].s++;else hrs[h].n++});
+ const mxh=Math.max(1,...hrs.map(h=>h.n+h.s+h.c)),W=640,H=170,bw=W/24;
+ const bars=hrs.map((h,i)=>{let y=H-20,o='';[['n','#4a4f5c',h.n],['s','#b9a7ff',h.s],['c','#f0605d',h.c]].forEach(([k,col,v])=>{const hh=v/mxh*(H-40);y-=hh;if(v)o+=`<rect x="${i*bw+3}" y="${y}" width="${bw-6}" height="${hh}" rx="2" fill="${col}"><title>${String(i).padStart(2,'0')}:00 UTC · ${k=='n'?'Normal':k=='s'?'Suspicious':'Critical'}: ${v}</title></rect>`});return o+(i%3==0?`<text x="${i*bw+bw/2}" y="${H-4}" fill="#8a8f9c" font-size="10" text-anchor="middle">${String(i).padStart(2,'0')}</text>`:'')}).join('');
+ const cards=[['Total Events Analyzed',n,'Across '+a.sources.length+' sources','+8.2%','up','db','evidence'],['Suspicious Events',a.S.length,'Score ≥ '+st.thr+' by rules/anomaly','+'+a.S.length,'dn','alert','timeline'],['Connected Incidents',a.chain.length?1:0,a.links.length+' supported relationships','linked','up','link','graph'],['High-Risk Findings',a.S.filter(e=>e.score>=60).length,'High or critical severity',a.risk>=65?'elevated':'stable',a.risk>=65?'dn':'up','shield','ai']];
+ let rows=st.invs.filter(i=>(st.sev=='all'||i.a.riskLvl==st.sev)&&(st.stat=='all'||(i.a.chain.length?'Active':'Closed')==st.stat));
+ $('#main').innerHTML=`<div class="toolbar" style="justify-content:space-between;align-items:flex-end"><div><h1>Security Investigation Overview</h1><p class="sub" style="margin:0">Discover hidden connections. Reconstruct incidents. Understand the attack.</p><p class="sub" style="margin:6px 0 0;font-style:italic">Every intrusion leaves a haunting. We follow the trail.</p></div><button class="btn" data-v="new">${ic('plus')}Start New Investigation</button></div>
+ <p class="sm mut" style="margin:10px 0 16px">Figures below come from simulated demo data for ${esc(INV().name)}.</p>
+ <div class="grid g4">${cards.map(c=>`<div class="panel stat" data-v="${c[6]}"><div style="display:flex;justify-content:space-between;color:var(--cy)">${ic(c[5],22)}<span class="t ${c[4]}">${c[3]}</span></div><div class="v">${c[1]}</div><div style="font-weight:500">${c[0]}</div><div class="sm mut">${c[2]}</div></div>`).join('')}</div>
+ <div class="grid g2" style="margin-top:16px;grid-template-columns:2fr 1fr"><div class="panel"><h2>Activity overview</h2><svg viewBox="0 0 ${W} ${H}" width="100%">${bars}</svg><div class="sm mut"><span style="color:#8a8f9c">■</span> Normal &nbsp;<span style="color:var(--pu)">■</span> Suspicious &nbsp;<span style="color:var(--red)">■</span> Critical &nbsp;· events per hour (UTC)</div></div>
+ <div class="panel" style="text-align:center"><h2>Current risk</h2>${gauge(a.risk,a.riskLvl)}</div></div>
+ <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0;margin-right:auto">Recent investigations</h2>
+ <select id="fs"><option value="all">All severities</option>${['Critical','High','Medium','Low'].map(s=>`<option ${st.sev==s?'selected':''}>${s}</option>`).join('')}</select>
+ <select id="ft"><option value="all">All statuses</option>${['Active','Closed'].map(s=>`<option ${st.stat==s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="tw"><table><tr><th>ID</th><th>Name</th><th>Severity</th><th>Events</th><th>Status</th><th>Last updated</th><th></th></tr>${rows.map(i=>`<tr class="r" data-open="${st.invs.indexOf(i)}"><td>${i.id}</td><td>${esc(i.name)}</td><td>${pill(i.a.riskLvl)}</td><td>${i.a.ev.length}</td><td>${i.a.chain.length?'Active':'Closed'}</td><td>${i.created.toISOString().slice(0,16).replace('T',' ')}</td><td><button class="btn g" style="padding:4px 12px">View</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">No investigations match these filters.</td></tr>'}</table></div></div>`;
+ $('#fs').onchange=e=>{st.sev=e.target.value;VIEWS.overview()};$('#ft').onchange=e=>{st.stat=e.target.value;VIEWS.overview()}},
+investigations(){$('#main').innerHTML=`<div class="toolbar" style="justify-content:space-between"><div><h1>Investigations</h1><p class="sub" style="margin:0">Open an existing case or start one from your own logs.</p></div><button class="btn" data-v="new">${ic('plus')}Start New Investigation</button></div>
+ <div class="grid g2">${st.invs.map((i,k)=>`<div class="panel stat" data-open="${k}"><div style="display:flex;justify-content:space-between"><b>${i.id}</b>${pill(i.a.riskLvl)}</div><h3 style="margin-top:6px">${esc(i.name)}</h3><p class="sm mut">${esc(i.desc)}</p><div class="sm">${i.a.ev.length} events · ${i.a.S.length} suspicious · risk ${i.a.risk}/100</div><div class="sm mut">${esc(i.srcLabel)}</div></div>`).join('')}</div>`},
+new(){$('#main').innerHTML=`<h1>Start New Investigation</h1><p class="sub">Add logs, name the case, and GhostTrace will normalize, score and correlate every event.</p>
+ <div class="grid g2"><div class="panel"><h2>Case details</h2>
+ <div class="f"><label>Investigation name</label><input id="nn" value="NexaTech – Review ${new Date().toISOString().slice(0,10)}"></div>
+ <div class="f"><label>Description</label><textarea id="nd" rows="3">Investigate connected suspicious activity across systems.</textarea></div>
+ <div class="f"><label>Data source</label><select id="ns"><option>Mixed security logs</option><option>Firewall</option><option>Authentication</option><option>Endpoint</option><option>Cloud</option></select></div>
+ <div class="f"><label>Time range</label><div style="display:flex;gap:8px"><input id="t1" type="date" value="2026-11-18"><input id="t2" type="date" value="2026-11-19"></div></div></div>
+ <div class="panel"><h2>Add data</h2><label class="drop" style="display:block"><input id="fi" type="file" accept=".csv,.json,.txt,.log" multiple hidden>${ic('upl',28,'#bfe6ff')}<div><b>Upload log files</b></div><div class="sm mut">CSV, JSON or TXT · processed in your browser, never uploaded</div></label>
+ <div style="text-align:center;margin:12px" class="mut sm">or</div><button class="btn g" id="ld" style="width:100%;justify-content:center">${ic('db')}Load NexaTech sample dataset (simulated)</button>
+ <div id="prog" style="margin-top:16px"></div></div></div>`;
+ $('#fi').onchange=e=>run([...e.target.files]);$('#ld').onclick=()=>run(null)},
+graph(){const a=A();$('#main').innerHTML=`<h1>Attack Graph</h1><p class="sub">Entities linked by suspicious events. Click a node to inspect it and highlight its neighbours.</p>
+ <div class="toolbar"><select id="gs1"><option value="all">All severities</option>${['Critical','High','Medium'].map(s=>`<option ${st.gsev==s?'selected':''}>${s}</option>`).join('')}</select>
+ <select id="gt1"><option value="all">All event types</option>${[...new Set(a.S.map(e=>e.type))].map(t=>`<option ${st.gtype==t?'selected':''}>${t}</option>`).join('')}</select>
+ <button class="btn g" id="gf">Fit view</button><span class="sm mut">Shapes: ellipse user · rounded box workstation · box server · diamond IP · hexagon cloud. Red/orange outline = critical/high.</span></div>
+ <div class="split"><div id="cy"></div><div class="panel" id="gd"><h2>Details</h2><p class="mut">Select a spirit (node) to see its related events, risk and evidence.</p></div></div>`;
+ if(!a.S.length){$('#cy').innerHTML='<p class="mut" style="padding:24px">No suspicious events in this investigation, so there is nothing to connect yet.</p>';return}
+ const rk={Critical:3,High:2,Medium:1,Low:0},ok=e=>(st.gsev=='all'||rk[e.sev]>=rk[st.gsev])&&(st.gtype=='all'||e.type==st.gtype),byId=Object.fromEntries(a.ev.map(e=>[e.id,e]));
+ const nodes={},eds=[];Object.values(a.edges).forEach(ed=>{const es=ed.evs.filter(x=>ok(byId[x]));if(!es.length)return;[ed.s,ed.t].forEach(k=>nodes[k]=a.ent[k]);const cf=Math.max(...es.map(x=>byId[x].conf||50)),mxs=Math.max(...es.map(x=>byId[x].score));eds.push({data:{id:ed.s+'>'+ed.t,source:ed.s,target:ed.t,n:es.length,cf,sev:sevOf(mxs)}})});
+ const sh={User:'ellipse',Workstation:'round-rectangle',Server:'rectangle','IP address':'diamond','Cloud service':'hexagon'},fl={User:'#3a5a78',Workstation:'#5a4a8a',Server:'#2f6a52','IP address':'#3a3f4d','Cloud service':'#3f4f9a'};
+ const els=Object.values(nodes).map(n=>({data:{id:n.id,label:n.type=='IP address'?ip(n.name):n.name,type:n.type,sev:sevOf(n.risk)}})).concat(eds);
+ const cy=cytoscape({container:$('#cy'),elements:els,wheelSensitivity:.3,layout:{name:'cose',animate:false,nodeRepulsion:9000,idealEdgeLength:110,padding:30},
+  style:[{selector:'node',style:{label:'data(label)','font-size':11,color:'#e8eaf0','text-valign':'bottom','text-margin-y':6,'text-outline-color':'#050507','text-outline-width':3,width:34,height:34,'underlay-color':'#bfe6ff','underlay-opacity':.1,'underlay-padding':9,shape:e=>sh[e.data('type')],'background-color':e=>fl[e.data('type')],'border-width':e=>/Critical|High/.test(e.data('sev'))?3:1.5,'border-color':e=>e.data('sev')=='Critical'?'#f0605d':e.data('sev')=='High'?'#f59e42':'#bfe6ff66'}},
+  {selector:'edge',style:{width:e=>1+e.data('n'),'line-color':e=>e.data('sev')=='Critical'?'#f0605d99':e.data('sev')=='High'?'#f59e4299':'#8a8f9c99','curve-style':'bezier','target-arrow-shape':'triangle','target-arrow-color':'#8a8f9c',opacity:.8,'line-style':'dashed','line-dash-pattern':[6,4]}},
+  {selector:'.dim',style:{opacity:.15}},{selector:'node:selected',style:{'border-color':'#bfe6ff','border-width':4}}]});
+ cy.on('tap','node',ev=>{const n=ev.target,nb=n.closedNeighborhood();cy.elements().addClass('dim');nb.removeClass('dim');nodeDetail(a.ent[n.id()],byId)});
+ cy.on('tap',e=>{if(e.target===cy){cy.elements().removeClass('dim');$('#gd').innerHTML='<h2>Details</h2><p class="mut">Select a spirit (node) to see its related events, risk and evidence.</p>'}});
+ $('#gs1').onchange=e=>{st.gsev=e.target.value;VIEWS.graph()};$('#gt1').onchange=e=>{st.gtype=e.target.value;VIEWS.graph()};$('#gf').onclick=()=>cy.fit(undefined,30);
+ if(st.focus&&cy.getElementById(st.focus).length){const n=cy.getElementById(st.focus);n.emit('tap');n.select();st.focus=null}},
+timeline(){const a=A(),q=st.tq.toLowerCase();let L=a.S.filter(e=>(st.tsev=='all'||e.sev==st.tsev)&&(!q||(e.desc+e.user+e.ip+e.host+e.src+e.stage+e.id).toLowerCase().includes(q)));
+ const inCh=new Set(a.chain.map(e=>e.id)),lk=Object.fromEntries(a.links.map(l=>[l.b,l]));
+ $('#main').innerHTML=`<h1>Event Timeline</h1><p class="sub">The ghost's footsteps, in order. <span class="pill obs">Observed</span> events come straight from logs; <span class="pill inf">Inferred</span> links are the engine's estimate and carry a confidence.</p>
+ <div class="toolbar"><div class="sb" style="max-width:320px">${ic('search',16,'#8a8f9c')}<input id="tq" placeholder="Search timeline…" value="${esc(st.tq)}"></div><select id="ts"><option value="all">All severities</option>${['Critical','High','Medium'].map(s=>`<option ${st.tsev==s?'selected':''}>${s}</option>`).join('')}</select><span class="sm mut">${L.length} of ${a.S.length} suspicious events</span></div>
+ <div class="tl">${L.map(e=>{const l=lk[e.id],o=st.open[e.id],ents=[e.user&&['user:'+e.user,e.user],e.host&&['host:'+e.host,e.host],e.ip&&['ip:'+e.ip,ip(e.ip)]].filter(Boolean);
+ return(l&&inCh.has(e.id)?`<div class="link">↳ Inferred link to ${l.a} · ${l.conf}% confidence · shared ${esc(l.shared.join(', '))}</div>`:'')+`<div class="ev panel ${e.sev}"><div class="hd" data-x="${e.id}"><span class="pill obs">Observed</span><b>${esc(e.stage)}</b>${pill(e.sev)}<span class="sm mut">${fdt(e.ts)} · ${esc(e.src)} · ${e.id}</span></div><div style="margin-top:6px">${esc(maskT(e.desc))}</div><div class="sm" style="margin-top:6px">${ents.map(x=>`<span class="chip" style="cursor:pointer" data-jump="${esc(x[0])}">${esc(maskT(x[1]))} ↗</span>`).join('')}<span class="chip">Evidence ${a.evid.find(v=>v.eid==e.id)?.id}</span></div>
+ ${o?`<div style="margin-top:10px"><b class="sm">Why flagged (score ${e.score}/100)</b><ul style="margin:6px 0">${e.reasons.map(r=>`<li>${esc(maskT(r))}</li>`).join('')}</ul><div class="mono">${esc(maskT(e.raw))}</div></div>`:''}</div>`}).join('')||'<p class="mut">No events match. Clear the search or choose another severity.</p>'}</div>`;
+ $('#tq').oninput=e=>{st.tq=e.target.value;const p=e.target.selectionStart;VIEWS.timeline();const i=$('#tq');i.focus();i.setSelectionRange(p,p)};$('#ts').onchange=e=>{st.tsev=e.target.value;VIEWS.timeline()}},
+evidence(){const a=A(),q=st.eq.toLowerCase(),[k,d]=st.esort;let L=a.evid.filter(v=>(st.erel=='all'||(st.erel=='High'?v.rel>=60:v.rel<60))&&(!q||(v.desc+v.src+v.id+v.eid+v.type).toLowerCase().includes(q))).sort((x,y)=>(x[k]>y[k]?1:-1)*d);
+ const sv=st.eview&&a.evid.find(v=>v.id==st.eview);
+ $('#main').innerHTML=`<h1>Evidence Explorer</h1><p class="sub">Every finding links back to the original, unmodified log record.</p>
+ <div class="toolbar"><div class="sb" style="max-width:320px">${ic('search',16,'#8a8f9c')}<input id="eq" placeholder="Search evidence…" value="${esc(st.eq)}"></div><select id="er"><option value="all">All relevance</option><option ${st.erel=='High'?'selected':''} value="High">High (60+)</option><option ${st.erel=='Lower'?'selected':''} value="Lower">Lower (&lt;60)</option></select></div>
+ <div class="split"><div class="panel tw"><table><tr>${[['id','Evidence'],['eid','Event'],['src','Source'],['ts','Timestamp'],['type','Type'],['rel','Relevance'],['conf','Confidence']].map(([c,l])=>`<th class="s" data-s="${c}">${l}${k==c?(d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>${L.map(v=>`<tr class="r" data-ev="${v.id}"><td>${v.id}</td><td>${v.eid}</td><td>${esc(v.src)}</td><td>${fdt(v.ts).slice(0,19)}</td><td>${esc(v.type)}</td><td>${v.rel}</td><td>${v.conf}%</td></tr>`).join('')||'<tr><td colspan="7" class="mut">No evidence matches.</td></tr>'}</table></div>
+ <div class="panel"><h2>Evidence viewer</h2>${sv?`<p><b>${sv.id}</b> · ${sv.eid}</p><p class="sm mut">${esc(sv.src)} · ${fdt(sv.ts)}</p><p>${esc(maskT(sv.desc))}</p><p class="sm">Relevance ${sv.rel}/100 · Confidence ${sv.conf}%</p><h3>Original record (preserved)</h3><div class="mono">${esc(maskT(sv.raw))}</div>`:'<p class="mut">Select a row to read the evidence and the original record.</p>'}</div></div>`;
+ $('#eq').oninput=e=>{st.eq=e.target.value;const p=e.target.selectionStart;VIEWS.evidence();const i=$('#eq');i.focus();i.setSelectionRange(p,p)};$('#er').onchange=e=>{st.erel=e.target.value;VIEWS.evidence()}},
+ai(){const a=A(),n=narr(a);$('#main').innerHTML=`<h1>AI Intelligence</h1><p class="sub">Explanations, risk and next steps. Engine: <b>${st.fb?'transparent deterministic fallback':'rules + anomaly scoring'}</b> — no external model is called, and nothing here is a confirmed fact.</p>
+ <div class="grid g2" style="grid-template-columns:230px 1fr"><div class="panel" style="text-align:center"><h2>Risk score</h2>${gauge(a.risk,a.riskLvl)}<p class="sm mut">Max event score, average score, chain length and stage coverage.</p></div><div class="panel"><h2>Incident summary</h2><p>${n.sum}</p><p class="sm mut">Confidence: ${n.conf}. ${n.unc}</p></div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="panel"><h2>Why these events are suspicious</h2>${a.chain.length?a.chain.map(e=>`<div style="margin-bottom:10px"><b>${esc(e.stage)}</b> ${pill(e.sev)} <span class="chip">${e.id}</span><ul style="margin:4px 0;padding-left:18px">${e.reasons.map(r=>`<li>${esc(maskT(r))}</li>`).join('')}</ul></div>`).join(''):'<p class="mut">No connected suspicious sequence was found.</p>'}</div>
+ <div class="panel"><h2>Possible attack sequence <span class="pill inf">Inferred</span></h2><div class="chain">${a.stages.map((s,i)=>`<span class="chip" style="border-color:#b9a7ff66">${i+1}. ${s}</span>`).join('')||'<span class="mut">None</span>'}</div><p class="sm mut">Order follows event timestamps; links between stages rest on shared users, hosts or IPs and are hypotheses until verified.</p>
+ <h2 style="margin-top:14px">Entity relationships</h2>${a.links.slice(0,8).map(l=>`<div class="sm">${l.a} → ${l.b} · ${l.conf}% · shared ${esc(maskT(l.shared.join(', ')))}</div>`).join('')||'<span class="mut sm">No supported relationships.</span>'}</div>
+ <div class="panel"><h2>Missing evidence</h2><ul style="padding-left:18px;margin:0">${n.miss.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+ <div class="panel"><h2>Recommended defensive actions</h2><ol style="padding-left:18px;margin:0">${n.rec.map(m=>`<li>${m}</li>`).join('')}</ol></div></div>`},
+reports(){const a=A(),n=narr(a),i=INV();$('#main').innerHTML=`<div class="toolbar noprint" style="justify-content:space-between"><div><h1>Reports</h1><p class="sub" style="margin:0">Investigation report for ${i.id}.</p></div><div><button class="btn g" id="rj">Export JSON</button> <button class="btn" id="rp">Export PDF</button></div></div>
+ <div class="panel" style="line-height:1.7"><h2>1. Investigation overview</h2><p><b>${esc(i.name)}</b> (${i.id}). ${esc(i.desc)} ${i.sample?'<span class="pill inf">Simulated data</span>':''}</p>
+ <h2>2. Executive summary</h2><p>${n.sum}</p><p>Overall risk <b>${a.risk}/100 (${a.riskLvl})</b>. ${n.conf}.</p>
+ <h2>3. Data sources</h2><p>${a.sources.map(s=>`<span class="chip">${esc(s)}</span>`).join('')} · ${a.ev.length} normalized events</p>
+ <h2>4. Important security events</h2><div class="tw"><table><tr><th>Event</th><th>Severity</th><th>Category</th><th>Description</th></tr>${a.S.slice(0,14).map(e=>`<tr><td>${e.id}</td><td>${pill(e.sev)}</td><td>${e.stage}</td><td style="white-space:normal">${esc(maskT(e.desc))}</td></tr>`).join('')}</table></div>
+ <h2>5. Reconstructed timeline</h2>${a.chain.map(e=>`<div class="sm">${fdt(e.ts)} — ${esc(e.stage)}: ${esc(maskT(e.desc))} <span class="mut">[${e.id}, observed]</span></div>`).join('')||'<span class="mut">No connected sequence.</span>'}
+ <h2>6. Attack relationship graph</h2><div class="chain">${a.stages.map(s=>`<span class="chip">${s}</span>`).join(' → ')}</div><p class="sm mut">${Object.keys(a.ent).length} entities, ${Object.keys(a.edges).length} relationships (see Attack Graph).</p>
+ <h2>7. Evidence summary</h2><p>${a.evid.length} evidence items; ${a.evid.filter(v=>v.rel>=60).length} rated high relevance. Original records are preserved in Evidence Explorer.</p>
+ <h2>8. Risk assessment</h2><p>${a.risk}/100 — ${a.riskLvl}. ${n.unc}</p>
+ <h2>9. AI findings</h2><p class="sm mut">Labelled inferences, not confirmed facts.</p><ul>${a.links.slice(0,6).map(l=>`<li>${l.a} likely relates to ${l.b} (${l.conf}% confidence; shared ${esc(maskT(l.shared.join(', ')))}).</li>`).join('')}</ul>
+ <h2>10. Recommended defensive actions</h2><ol>${n.rec.map(m=>`<li>${m}</li>`).join('')}</ol></div>`;
+ $('#rj').onclick=()=>{const j=JSON.stringify({product:'GhostTrace AI',investigation:{id:i.id,name:i.name,simulated:!!i.sample},risk:{score:a.risk,level:a.riskLvl},summary:n.sum,confidence:n.conf,timeline:a.chain.map(e=>({id:e.id,ts:e.ts,stage:e.stage,severity:e.sev,score:e.score,reasons:e.reasons,type:'observed'})),inferred_relationships:a.links,evidence:a.evid.map(({raw,...v})=>v),missing_evidence:n.miss,recommendations:n.rec},null,2);
+  $('#modal').innerHTML=`<div class="modal"><div class="panel"><h2>Report JSON</h2><textarea id="jt" rows="16" style="width:100%" class="mono" readonly>${esc(j)}</textarea><div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="cp">Copy JSON</button><button class="btn g" id="cl">Close</button></div></div></div>`;
+  $('#cp').onclick=()=>{$('#jt').select();try{document.execCommand('copy');toast('JSON copied')}catch(e){toast('Select the text and copy it')}};$('#cl').onclick=()=>$('#modal').innerHTML=''};
+ $('#rp').onclick=()=>toast('Use Export → PDF in the artifact toolbar; this report has print styles.')},
+settings(){$('#main').innerHTML=`<h1>Settings</h1><p class="sub">Changes apply immediately.</p><div class="panel" style="max-width:640px">
+ ${[['Mask IP addresses','Show 10.20.4.x instead of full addresses in the interface.','mask'],['Deterministic fallback engine','Always on in this prototype; external AI is not called.','fb']].map(([t,d,k])=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--bd)"><div><b>${t}</b><div class="sm mut">${d}</div></div><button class="sw ${st[k]?'on':''}" data-sw="${k}" aria-label="${t}"></button></div>`).join('')}
+ <div class="f" style="margin-top:14px"><label>Suspicion threshold: <b id="tv">${st.thr}</b> (events scoring at or above this are flagged)</label><input type="range" id="th" min="20" max="80" value="${st.thr}"></div>
+ <p class="sm mut">Backend note: this single-page prototype runs the analysis in the browser. The FastAPI, PostgreSQL and Isolation Forest design is described in the accompanying summary.</p></div>`;
+ $('#th').oninput=e=>$('#tv').textContent=e.target.value;$('#th').onchange=e=>{st.thr=+e.target.value;reanalyze();toast('Re-analyzed with threshold '+st.thr)}}};
+
+function gauge(v,l){const c=l=='Critical'?'#f0605d':l=='High'?'#f59e42':l=='Medium'?'#b9a7ff':'#8fd1b0',r=58,L=2*Math.PI*r*.75;return`<svg class="gauge" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="#24242d" stroke-width="12" stroke-dasharray="${L} 999" transform="rotate(135 75 75)" stroke-linecap="round"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-dasharray="${L*v/100} 999" transform="rotate(135 75 75)" stroke-linecap="round"/><text x="75" y="80" fill="#e8eaf0" font-size="30" font-weight="700" text-anchor="middle">${v}</text><text x="75" y="100" fill="${c}" font-size="12" text-anchor="middle">${l}</text></svg>`}
+function nodeDetail(n,byId){const ev=n.evs.map(i=>byId[i]);$('#gd').innerHTML=`<h2>${esc(maskT(n.name))}</h2><p class="sm">${n.type} · ${pill(sevOf(n.risk))} · risk ${n.risk}/100</p><p class="sm">Connection confidence: <b>${Math.round(ev.reduce((a,e)=>a+(e.conf||50),0)/ev.length)}%</b> <span class="pill inf">Inferred</span></p><h3>Related events</h3>${ev.map(e=>`<div class="sm" style="margin-bottom:8px"><b>${e.id}</b> ${pill(e.sev)}<br>${esc(maskT(e.desc))}<br><span class="mut">Evidence: ${esc(maskT(e.reasons[0]||''))}</span></div>`).join('')}<button class="btn g" data-v="timeline" style="margin-top:6px">Open timeline</button>`}
+function narr(a){if(!a.chain.length)return{sum:'No connected suspicious sequence was found. Isolated anomalies may exist but nothing links them across systems.',conf:'Confidence: low that an attack occurred',unc:'Absence of linked events does not prove absence of an attack.',miss:['Endpoint telemetry for all hosts','Longer historical baseline'],rec:['Keep monitoring failed-login sources','Review flagged events for context']};
+ const f=a.chain[0],l=a.chain[a.chain.length-1],users=[...new Set(a.chain.map(e=>e.user).filter(Boolean))],ex=a.chain.find(e=>e.type=='data_transfer');
+ const sum=`Between ${fdt(f.ts).slice(11,16)} and ${fdt(l.ts).slice(11,16)} UTC, ${a.chain.length} suspicious events across ${new Set(a.chain.map(e=>e.src)).size} systems were linked through shared ${users.length?'account '+esc(users.join(', '))+', ':''}hosts and addresses. The pattern covers ${a.stages.length} of 5 stages (${a.stages.join(', ').toLowerCase()}) and is consistent with a possible account compromise${ex?' followed by data leaving the network':''}. This is a hypothesis supported by the evidence below, not a confirmed breach.`;
+ const hi=a.links.length?Math.round(a.links.reduce((s,x)=>s+x.conf,0)/a.links.length):0;
+ return{sum,conf:`Average relationship confidence ${hi}% across ${a.links.length} links`,unc:'Links are inferred from shared entities and timing; benign explanations (e.g. an authorized after-hours task) cannot be excluded without confirmation.',
+  miss:['Endpoint (EDR) process tree for the affected workstation to confirm what the encoded command did','Content inspection of the outbound transfer; byte counts alone do not prove sensitive data left','Ownership of the destination address and of the account holder’s travel or VPN history','Cloud audit logs after the last observed event'],
+  rec:['Disable or reset the affected account and revoke active sessions and tokens','Review and revert the group and IAM permission changes','Block the external source and destination addresses at the firewall','Isolate the affected workstation and server for forensic imaging','Confirm with the account owner and data owners before declaring an incident','Enable MFA and alerting on privilege changes and large outbound transfers']}}
+
+/* ---------- Actions ---------- */
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o){st.cur=+o.dataset.open;st.view='graph';go();return}
+ const x=e.target.closest('[data-x]');if(x){st.open[x.dataset.x]=!st.open[x.dataset.x];VIEWS.timeline();return}
+ const j=e.target.closest('[data-jump]');if(j){st.focus=j.dataset.jump;st.gsev='all';st.gtype='all';st.view='graph';go();return}
+ const s=e.target.closest('[data-s]');if(s){const k=s.dataset.s;st.esort=[k,st.esort[0]==k?-st.esort[1]:1];VIEWS.evidence();return}
+ const v=e.target.closest('[data-ev]');if(v){st.eview=v.dataset.ev;VIEWS.evidence();return}
+ const w=e.target.closest('[data-sw]');if(w){const k=w.dataset.sw;if(k=='fb'){toast('Fallback stays on: no external AI is configured.');return}st[k]=!st[k];shell();VIEWS.settings()}});
+async function run(files){const P=$('#prog'),set=(p,m)=>P.innerHTML=`<div class="bar"><i style="width:${p}%"></i></div><div class="sm" style="margin-top:6px">${m}</div>`;
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));let ev,srcL,msgs=[];
+ try{set(10,'Summoning the logs…');await wait(250);
+  if(!files){ev=mk(7,true);srcL='Sample dataset (simulated)';msgs.push('Loaded '+ev.length+' simulated events')}
+  else{ev=[];srcL=files.map(f=>f.name).join(', ');let bad=0;for(const f of files){const rows=parseText(f.name,await f.text());rows.forEach((r,i)=>{const n=norm(r,i,f.name);n?ev.push(n):bad++});}
+   if(!ev.length)throw new Error('No valid events found. Each record needs a parsable timestamp (timestamp, time, @timestamp, ts or date).');
+   ev.sort((a,b)=>a.ts<b.ts?-1:1);ev.forEach((e,i)=>e.id='EVT-'+String(i+1).padStart(3,'0'));msgs.push(`Validated ${ev.length} records`+(bad?`, skipped ${bad} without a valid timestamp`:''))}
+  set(35,msgs[0]+' · normalizing fields…');await wait(350);set(60,'Listening for anomalies (rules and z-scores)…');await wait(350);set(85,'Tracing the hauntings across systems…');await wait(350);
+  const inv=addInv($('#nn').value||'Untitled investigation',$('#nd').value,srcL,ev,!files);set(100,'Done. '+inv.a.S.length+' suspicious events found.');await wait(400);st.view='overview';go();toast('The trail is revealed')}
+ catch(err){P.innerHTML=`<div class="pill Critical" style="white-space:normal;border-radius:10px">${esc(err.message)} Check the file format and try again.</div>`}}
+go();
+</script></body></html>

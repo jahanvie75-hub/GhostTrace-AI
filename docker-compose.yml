@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: ghost, POSTGRES_PASSWORD: ghost, POSTGRES_DB: ghosttrace }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+  app:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment: { DATABASE_URL: "postgresql+psycopg://ghost:ghost@db:5432/ghosttrace" }
+    depends_on: [db]
+    ports: ["8000:8000"]
+volumes: { pgdata: {} }
